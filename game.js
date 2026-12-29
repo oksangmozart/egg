@@ -15,11 +15,11 @@
     for (let i=a.length-1;i>0;i--) {const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
     return a;
   };
-  const clean = () => ({version:3,count:0,solved:[],pending:null,hatched:false,reward:null,roundIds:[],deck:shuffle(items.map(q=>q.id)),sound:true,vibration:true});
+  const clean = () => ({version:3,count:0,solved:[],pending:null,hatched:false,reward:null,roundIds:[],deck:shuffle(items.map(q=>q.id)),sound:true});
   function valid(s) {
     if (!s || s.version!==3 || !Number.isInteger(s.count) || s.count<0 || s.count>MAX ||
       !Array.isArray(s.solved) || !Array.isArray(s.deck) || !Array.isArray(s.roundIds) || !s.roundIds.every(id=>byId.has(id)) || new Set(s.roundIds).size!==s.roundIds.length || !s.deck.every(id=>byId.has(id)) ||
-      new Set(s.deck).size!==s.deck.length || typeof s.sound!=="boolean" || typeof s.vibration!=="boolean" ||
+      new Set(s.deck).size!==s.deck.length || typeof s.sound!=="boolean" ||
       typeof s.hatched!=="boolean" || !s.solved.every((n,i)=>n===(i+1)*MILESTONE) ||
       s.solved.length>4) return false;
     const complete=Math.floor(s.count/MILESTONE);
@@ -41,7 +41,7 @@
     return {...s,version:3,pending:p?{id:p.id,at:p.at,attempts:s.version===1?(Array.isArray(p.wrong)?p.wrong.length:0):(Number.isInteger(p.attempts)?p.attempts:0),answered:p.answered===true,penaltyUntil:0}:null};
   }
   let state;
-  try {const s=migrate(JSON.parse(localStorage.getItem(KEY)));state=valid(s)?s:clean();} catch {state=clean();}
+  try {const s=migrate(JSON.parse(localStorage.getItem(KEY)));state=valid(s)?s:clean();delete state.vibration;} catch {state=clean();}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{/* private storage unavailable */}}
   function drawId(predicate=()=>true) {
     const eligible=id=>!state.roundIds.includes(id)&&predicate(byId.get(id));
@@ -247,7 +247,6 @@
       source.onended=()=>{source.disconnect();gain.disconnect();};
     }catch{}
   }
-  function haptic(){if(state.vibration&&typeof navigator.vibrate==="function"){try{navigator.vibrate(14);}catch{}}}
   function particle(){
     if(reduced)return;
     const el=document.createElement("span");el.className="particle";el.textContent="+1";
@@ -270,11 +269,9 @@
   const icons={
     soundOn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9c2 2 2 4 0 6m3-9c4 3 4 9 0 12"/></svg>',
     soundOff:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6m0-6-5 6"/></svg>',
-    vibrationOn:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="m5 5-2 3 2 4-2 4 2 3m14-14 2 3-2 4 2 4-2 3"/></svg>',
-    vibrationOff:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M3 20 21 4"/></svg>'
   };
   function renderSettings(){
-    for(const [id,enabled,icon,label] of [["sound",state.sound,"sound","소리"],["vibration",state.vibration,"vibration","진동"]]){
+    for(const [id,enabled,icon,label] of [["sound",state.sound,"sound","소리"]]){
       const b=$(id);b.innerHTML=icons[icon+(enabled?"On":"Off")];b.setAttribute("aria-pressed",String(enabled));b.setAttribute("aria-label",label+(enabled?" 끄기":" 켜기"));
     }
   }
@@ -371,15 +368,14 @@
     if(state.pending||!$("installOverlay").hidden)return;
     if(state.hatched){flapChick();return;}
     if(state.count>=MAX)return;
-    state.count++;tickSound();haptic();shake();particle();
+    state.count++;tickSound();shake();particle();
     if(state.count%MILESTONE===0)makeQuiz();
     save();render();if(state.pending)showQuiz();
   }
   $("sound").addEventListener("click",()=>{if(state.pending)return;state.sound=!state.sound;save();renderSettings();if(state.sound)(state.hatched?playChirp():tickSound());});
-  $("vibration").addEventListener("click",()=>{if(state.pending)return;state.vibration=!state.vibration;save();renderSettings();if(state.vibration)haptic();});
   $("restart").addEventListener("click",()=>{
     if(state.pending)return;stopChick();
-    const {deck,sound,vibration}=state;state=clean();state.deck=deck;state.sound=sound;state.vibration=vibration;save();$("effects").replaceChildren();render();$("eggButton").focus({preventScroll:true});
+    const {deck,sound}=state;state=clean();state.deck=deck;state.sound=sound;save();$("effects").replaceChildren();render();$("eggButton").focus({preventScroll:true});
   });
   document.addEventListener("click",e=>{
     if(e.target.closest(".overlay")||e.target.closest("button:not(#eggButton)")||!$("quizOverlay").hidden||!$("installOverlay").hidden)return;
