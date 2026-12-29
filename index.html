@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f2dc">
+<meta name="description" content="계란을 두드리고 넌센스 퀴즈를 풀어 병아리를 부화시키는 오프라인 게임">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>계란 깨기</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="game" id="game">
+  <header class="top">
+    <div class="topline">
+      <div class="brand"><span class="eggmark" aria-hidden="true"></span><h1>계란 깨기</h1></div>
+      <div class="tools">
+        <button class="icon-button" id="sound" type="button" aria-label="소리 끄기" aria-pressed="true" title="소리 켜기/끄기"></button>
+        <button class="icon-button" id="vibration" type="button" aria-label="진동 끄기" aria-pressed="true" title="진동 켜기/끄기"></button>
+        <button class="icon-button" id="install" type="button" aria-label="설치 안내" title="설치 안내"><span aria-hidden="true">↓</span></button>
+      </div>
+    </div>
+    <div class="progress-card">
+      <div class="progress-row"><span class="progress-label">계란 부화 진행도</span><div class="number"><strong id="count">0</strong><span>/200</span></div></div>
+      <div class="track" id="progress" role="progressbar" aria-label="계란 부화 진행도" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0"><div class="fill" id="fill"></div><div class="checkpoint c1"></div><div class="checkpoint c2"></div><div class="checkpoint c3"></div></div>
+      <div class="checkpoint-row" aria-hidden="true"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span></div>
+    </div>
+  </header>
+  <section class="stage" id="stage">
+    <div class="scene" id="scene">
+      <div class="halo"></div>
+      <span class="spark s1" aria-hidden="true">✦</span><span class="spark s2" aria-hidden="true">✧</span><span class="spark s3" aria-hidden="true">✦</span><span class="spark s4" aria-hidden="true">✧</span>
+      <div class="ground"></div>
+      <button id="eggButton" class="egg-button" type="button" aria-label="계란 두드리기"><canvas id="eggCanvas" width="600" height="700" aria-hidden="true"></canvas></button>
+      <div id="effects" class="effects" aria-hidden="true"></div>
+    </div>
+    <div class="instruction" id="instruction"><strong id="stageTitle">두드리면 깨어나요!</strong><span id="stageHint">화면 아무 곳이나 터치해서 부화시켜 보세요.</span></div>
+    <div class="reward" id="reward" hidden>
+      <div class="reward-label">병아리의 오늘의 개그</div>
+      <p id="rewardQ"></p>
+      <p id="rewardA"></p>
+      <p id="rewardExplain"></p>
+      <button class="primary" id="restart" type="button">새 계란 부화시키기</button>
+    </div>
+  </section>
+  <footer><span id="offlineStatus">오프라인 준비 확인 중</span><span>제작자: 경남 생물 전공 교사 송민승</span></footer>
+</main>
+<div class="overlay" id="quizOverlay" hidden>
+  <section class="modal quiz" role="dialog" aria-modal="true" aria-labelledby="question">
+    <div class="quiz-top"><div class="quiz-stamp" aria-hidden="true">?</div><span id="quizLevel">50회 달성</span></div>
+    <h2 id="quizTitle">넌센스 퀴즈</h2>
+    <p id="question"></p>
+    <form id="quizForm" class="quiz-form" novalidate>
+      <label for="answerInput" class="answer-label">정답</label>
+      <input id="answerInput" class="answer-input" name="answer" type="text" maxlength="160" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="정답을 입력하세요" aria-describedby="feedback">
+      <p id="feedback" role="status" aria-live="polite"></p>
+      <button class="primary" id="answerSubmit" type="submit">답안 제출</button>
+    </form>
+    <div class="penalty-panel" id="penaltyPanel" hidden>
+      <p class="penalty-message">오답입니다!</p>
+      <div class="penalty-answer"><span>정답</span><strong id="penaltyAnswer"></strong></div>
+      <div class="penalty-timer" role="status" aria-live="polite"><strong id="penaltySeconds">10</strong><span>초 후 자동 진행</span></div>
+      <div class="penalty-track" aria-hidden="true"><div id="penaltyFill"></div></div>
+    </div>
+  </section>
+</div>
+<div class="overlay" id="installOverlay" hidden>
+  <section class="modal info" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <h2 id="installTitle">홈 화면에 설치하기</h2>
+    <p id="installText">HTTPS 주소에서 처음 실행해 주세요. 인터넷 연결은 최초 설치 및 오프라인 저장에 필요합니다.</p>
+    <div class="install-steps"><strong>iPhone · iPad</strong><p>Safari에서 공유 버튼 → 홈 화면에 추가</p><strong>Android</strong><p>Chrome 메뉴 → 앱 설치 또는 홈 화면에 추가</p><strong>PC</strong><p>Chrome 또는 Edge 주소 표시줄의 설치 아이콘</p></div>
+    <button class="primary" id="closeInstall" type="button">닫기</button>
+  </section>
+</div>
+<script src="./questions.js"></script>
+<script src="./game.js"></script>
+</body>
+</html>
