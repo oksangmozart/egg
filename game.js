@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const MAX = 200, MILESTONE = 50, KEY = "egg-hatch-v1", PENALTY_MS=10000;
-  // Temporary feature-test mode. The complete 122-question production pool is preserved.
+  // Temporary feature-test mode. The 36 CSV questions are preserved.
   const TEST_MODE=true;
   const TEST_ITEM={q:"ㅇㅇ",a:"ㅇㅇ",ex:"",aliases:[],joke:true};
   const items = window.EGG_QUESTIONS;
